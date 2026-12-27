@@ -1,10 +1,30 @@
-# Rise Field Guide 1.0
+# Game Atlas 2.0
 
-Rise Field Guide is an unofficial, English-language offline Android guide for Monster Hunter Rise with Sunbreak. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
+Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
 
-## Installation
+## Installation and updates
 
-Use Android 8 or later with an up-to-date Android System WebView. Open RiseFieldGuide.apk, then select Install. Clearing storage or uninstalling deletes local records. There is no cloud backup or connection to console saves.
+Use Android 8 or later with an up-to-date Android System WebView. Open GameAtlas.apk, then select Install or Update. Release 2 uses the same package ID, certificate, local WebView origin and hunter storage format as Rise Field Guide 1.0. Install over the previous version to retain its progress. Clearing storage or uninstalling deletes local records. There is no cloud backup or connection to console saves.
+
+Use the library search for a game, Pokémon, chapter title, Rise quest, item or monster. In Pokémon, select a game to see its walkthrough. From the Pokédex, choose an edition and then a region for encounter leads. Search by species name, national number or area. Each game and the independent national list track catches separately. A bookmark saves a reference without completing it. The phone's Back button returns to the previous screen.
+
+## Pokémon coverage
+
+- 12 adventure guides and 246 chapter entries across paired editions. Paired games share story sections with version-specific changes and independent progress.
+- Sword and Shield, Brilliant Diamond and Shining Pearl, Let's Go Pikachu and Eevee, FireRed and LeafGreen, Scarlet and Violet, Legends Arceus and Legends Z-A. Includes selected postgame and DLC routes.
+- 122 Arceus requests and 203 Z-A side mission records. These are checklists with available unlock, place or reward details. Only selected entries have extra solution tips.
+- 10 quick guides for spin-offs and companion apps, and 6 Nintendo Classics guides. These are starting strategies. The collection focuses on original Switch titles and does not claim to cover every release, optional activity, event or downloadable feature.
+- 1,025 national species with regional indices, stats, types, evolution families, encounter leads, and level and machine moves where indexed. National numbers are used throughout. Selection of a form changes its profile, while location leads and catch tracking apply to the species. Forms, stats, abilities and evolution branches can span multiple games. Location information may include the other edition, a trade, transfer, limited event or evolution. Check game-specific requirements before planning a transfer.
+- Type matchups exclude battle modifiers and abilities. Opponents may vary with starter and version. The route is one suggested order. The guide is a personal reference snapshot and has not been validated through individual playthroughs of every game.
+
+## Pokémon references
+
+- [PokéAPI factual tables](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv) for species, regional indices, stats, moves, types and evolution data
+- [Serebii](https://www.serebii.net/) for regional availability, battle teams, missions and encounter details
+- [Pokémon Database](https://pokemondb.net/) for encounter locations
+- [Nintendo Life](https://www.nintendolife.com/guides) for route references
+
+Names and trademarks belong to their respective owners, including Nintendo, Game Freak, Creatures, The Pokémon Company and Capcom. This is an independent fan guide.
 
 ## Monster Hunter Rise
 
@@ -17,8 +37,10 @@ The bundled data includes 701 fixed quest entries with rank and locale variants,
 ## Source layout
 
 - AndroidManifest.xml and src/MainActivity.java implement the Android host. The allowlisted assets load from a local WebView origin. The manifest requests no permissions.
-- assets/index.html loads the guide. assets/data.js and guide.js hold the Rise index and articles. assets/app.js and style.css implement Rise reading, search and progress in hunter storage.
-- res/drawable/emblem.png is the launcher icon. assets/sky.webp is the hero banner packaged locally.
+- assets/index.html loads both collections. assets/atlas.js and atlas.css implement the library, Pokémon reader, Pokédex and progress. Storage uses atlas2 for the new library and hunter for Rise.
+- assets/journeys.js defines game IDs, title metadata, chapter routes and version substitutions. Use a stable ID and preserve the order of existing chapters and side entries to keep saved references valid. Add entries at the end or migrate stored indices when reordering.
+- assets/dex.js, places.js and side.js are the bundled factual tables. assets/data.js and guide.js hold the Rise index and articles. assets/app.js and style.css implement Rise reading and search.
+- res/drawable/compass.xml is the launcher icon. The two illustrated shelf banners are packaged locally.
 
 ## Build locally
 
@@ -33,8 +55,10 @@ The distributed APK signing key is private and excluded. A build signed with you
 - [Capcom quest types](https://game.capcom.com/manual/MHRISE/en/steam/page/6/3) and [Palicoes](https://game.capcom.com/manual/Multi-Platform/en/windows/page/12/2)
 - [High Ground Gaming Palico move reference](https://www.highgroundgaming.com/mhr-palico-guide/)
 
-Names and trademarks belong to their respective owners, including Capcom. This is an independent fan guide. Use the in-game counter and Hunter’s Notes for your platform and save. The archive includes a complete buildable snapshot and requires no data download.
+Use the in-game counter and Hunter’s Notes for your platform and save. The archive includes a complete buildable snapshot and requires no data download.
 
 ## UI checks
 
 Run python3 verify.py with the Python Playwright package and its Chromium browser installed. Set CHROME if you prefer another Chromium binary. The script disables network access, walks every entry, tests a quest and a gathering plot, checks a Palico unlock and a recipe, and checks local persistence after a reload.
+
+The offline verification also checks Pokémon pages, narrow layouts, filters, type effectiveness, switching games, separate caught lists, and saved chapters and objectives. Rendering tests cover program behavior and data integrity. They do not establish in-game accuracy.

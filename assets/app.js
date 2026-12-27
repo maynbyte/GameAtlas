@@ -288,7 +288,7 @@ function render(y=0,focus=false){
  window.scrollTo(0,y);
  if(focus&&$('#find'))$('#find').focus();
 }
-function goBack(){
+function riseBack(){
  if(!stack.length&&v.id==='home')return false;
  v=stack.pop()||{id:'home'};render(v.y||0);return true
 }
@@ -310,7 +310,7 @@ document.addEventListener('click',e=>{
  let b=e.target.closest('[data-a]');if(!b)return;
  let [cmd,a,z]=b.dataset.a.split(':'),y=scrollY;
  if(cmd==='go'||cmd==='nav')go(a,cmd==='nav');
- if(cmd==='back')goBack();
+ if(cmd==="back")riseBack();
  if(cmd==='pick'){v[a]=z;v.limit=45;if(a==='loc')v.maprank=null;if(a==='cat'&&v.id==='quests')v.rank=null;render(y)}
  if(cmd==='more'){v.limit=(v.limit||45)+60;render(y)}
  if(cmd==='reset'){v={id:v.id};render()}
@@ -323,5 +323,5 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{if(e.target.id==='find'){v.text=e.target.value;v.limit=45;$('#results').innerHTML=results()}})
 document.addEventListener('change',e=>{if(e.target.dataset.filter){v[e.target.dataset.filter]=e.target.value;v.limit=45;$('#results').innerHTML=results()}})
-render();
+// Render when the Rise shelf opens.
 

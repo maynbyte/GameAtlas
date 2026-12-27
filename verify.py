@@ -11,6 +11,105 @@ with sync_playwright() as pw:
     p.context.set_offline(True)
     p.goto((Path(__file__).parent / "assets" / "index.html").resolve().as_uri())
     p.set_default_timeout(3500)
+    def tap(code):
+        p.locator('[data-p="'+code+'"]').first.click()
+    js=(Path(__file__).parent/'assets'/'atlas.js').read_text()
+    report=p.evaluate("() => {"+js[js.index('const hub='):js.index('window.goBack=')]+"""
+      let bad=[],n=0;
+      const check=(a,f)=>{try{
+       let html=f();n++;
+       if(/undefined|NaN|#Rejected#|�|\\{[a-z]+\\}/.test(html))bad.push([a,html.match(/.{0,45}(undefined|NaN|#Rejected#|�|\\{[a-z]+\\}).{0,45}/)[0]])
+      }catch(e){bad.push([a,String(e)])}};
+      for(let g of ids){
+        check(g,()=>gameview(g));
+        for(let i in book(g))check(g+i,()=>chapter(g,+i));
+        if(hasSide(g))for(let i in side(g))check(g+'-s'+i,()=>task(g,+i));
+        for(let dex of GAMES[g].decks){
+          state.dex=dex;state.count=2000;
+          check(g+'_dex'+dex,()=>dexView(g));
+          for(let i of PK.d[dex])check([g,i],()=>speciesView(g,i))
+        }
+      }
+      for(let i of mons){
+        check(i,()=>speciesView('',i));
+        for(let f in (PK.p[i].f||{})){state.form=f;check([i,f],()=>speciesView('',i));delete state.form}
+      }
+      return [n,bad.length,bad.slice(0,12),mons.length,ids.length,side('la').length,side('za').length];
+    }""")
+    print(report,flush=True)
+    assert not report[1],report
+    p.set_viewport_size({'width':320,'height':640})
+    def fits():
+        assert p.evaluate('document.body.scrollWidth<=innerWidth'),p.inner_text('body')[:200]
+    fits()
+    tap('catalog')
+    fits()
+    tap('filter:Classics')
+    assert p.locator('#output .row').count()==6
+    tap('filter:Spin-offs')
+    assert p.locator('#output .row').count()==10
+    tap('filter:Adventure')
+    assert p.locator('#output .row').count()==12
+    tap('game:sc')
+    fits()
+    tap('chapter:sc:1')
+    assert 'Teddiursa' in p.inner_text('#hub')
+    fits()
+    tap('back')
+    tap('dex:sc')
+    p.select_option('[data-choice=dex]','32')
+    p.select_option('[data-choice=type]','12')
+    fits()
+    tap('library')
+    tap('types')
+    p.select_option('[data-choice=one]','10')
+    p.select_option('[data-choice=two]','3')
+    assert '4×' in p.inner_text('#hub') and 'Rock' in p.inner_text('#hub')
+    fits()
+    tap('library')
+    p.fill('#query','Katy')
+    tap('chapter:sc:1')
+    tap('library')
+    p.set_viewport_size({'width':390,'height':844})
+    tap('catalog')
+    tap('game:sw')
+    tap('chapter:sw:0')
+    tap('pin')
+    tap('mark:story')
+    tap('back')
+    tap('dex:sw')
+    p.fill('#query','Pikachu')
+    tap('species:sw:25')
+    tap('pin')
+    tap('mark:caught')
+    tap('back')
+    tap('filter:Caught')
+    assert p.locator('#output .row').count()==1
+    p.select_option('[data-choice=edition]', 'sh')
+    tap('filter:Caught')
+    assert p.locator('#output .row').count()==0
+    tap('library')
+    tap('catalog')
+    tap('game:sh')
+    assert '0 / 15' in p.inner_text('#hub')
+    tap('back')
+    tap('game:la')
+    tap('sides:la')
+    tap('task:la:0')
+    tap('mark:side')
+    tap('pin')
+    p.reload()
+    tap('saved')
+    assert p.locator('#hub .row').count()==3
+    tap('library')
+    p.fill('#query','rathian ruby')
+    tap('rise:i'+p.evaluate("items.find(k=>name(k)==='Rathian Ruby').slice(1)"))
+    assert 'Monster drops' in p.inner_text('#page')
+    p.evaluate('goBack()')
+    p.evaluate('goBack()')
+    assert p.input_value('#query')=='rathian ruby'
+    p.fill('#query','')
+    tap('rise')
     count, bad = p.evaluate("""() => {
       let bad = [];
       for (let id of keys) {
@@ -47,6 +146,7 @@ with sync_playwright() as pw:
     p.evaluate('goBack()')
     assert 'undo' in p.locator('[data-a=done]').inner_text()
     p.reload()
+    tap('rise')
     click('nav:saved')
     assert 'Rathian Ruby' in p.inner_text('#page')
     click('nav:home')

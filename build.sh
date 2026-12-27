@@ -13,5 +13,5 @@ fi
 "$BT/d8" --min-api 26 --lib "$ANDROID_JAR" --output build build/classes/ph/kamurafield/guide/*.class
 (cd build && zip -q base.apk classes.dex)
 "$BT/zipalign" -p -f 4 build/base.apk build/aligned.apk
-"$BT/apksigner" sign --ks "$SIGN_KEY" --ks-pass env:KEY_PASS --out RiseFieldGuide.apk build/aligned.apk
-"$BT/apksigner" verify --verbose RiseFieldGuide.apk
+"$BT/apksigner" sign --ks "$SIGN_KEY" --ks-pass env:KEY_PASS --out GameAtlas.apk build/aligned.apk
+"$BT/apksigner" verify --verbose GameAtlas.apk
