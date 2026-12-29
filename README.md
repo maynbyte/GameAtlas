@@ -1,10 +1,12 @@
-# Game Atlas 2.0
+# Game Atlas 3.0
 
 Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
 
 ## Installation and updates
 
-Use Android 8 or later with an up-to-date Android System WebView. Open GameAtlas.apk, then select Install or Update. Release 2 uses the same package ID, certificate, local WebView origin and hunter storage format as Rise Field Guide 1.0. Install over the previous version to retain its progress. Clearing storage or uninstalling deletes local records. There is no cloud backup or connection to console saves.
+Game Atlas uses Flutter 3.35.7, Dart, Material 3 and an Android Java bridge to SQLite. It supports Android 8 or newer. The app reads bundled JSON and WebP files and requests no Android permissions.
+
+To keep existing records, install a higher build signed with the original key over Rise Field Guide 1.0 or Game Atlas 2.0. Keep Android System WebView enabled during that first launch. An upgrade with no SQLite snapshot reads the old localStorage keys at the original local origin, converts them and saves one SQLite record. The importer leaves the old keys intact. Once SQLite is populated the app reads only that snapshot. Clean installations skip the old origin. If reading or writing fails at startup, fix the reported issue and retry. Do not clear app storage or uninstall to resolve a signature mismatch. Both actions erase local progress.
 
 Use the library search for a game, Pokémon, chapter title, Rise quest, item or monster. In Pokémon, select a game to see its walkthrough. From the Pokédex, choose an edition and then a region for encounter leads. Search by species name, national number or area. Each game and the independent national list track catches separately. A bookmark saves a reference without completing it. The phone's Back button returns to the previous screen.
 
@@ -36,17 +38,25 @@ The bundled data includes 701 fixed quest entries with rank and locale variants,
 
 ## Source layout
 
-- AndroidManifest.xml and src/MainActivity.java implement the Android host. The allowlisted assets load from a local WebView origin. The manifest requests no permissions.
-- assets/index.html loads both collections. assets/atlas.js and atlas.css implement the library, Pokémon reader, Pokédex and progress. Storage uses atlas2 for the new library and hunter for Rise.
-- assets/journeys.js defines game IDs, title metadata, chapter routes and version substitutions. Use a stable ID and preserve the order of existing chapters and side entries to keep saved references valid. Add entries at the end or migrate stored indices when reordering.
-- assets/dex.js, places.js and side.js are the bundled factual tables. assets/data.js and guide.js hold the Rise index and articles. assets/app.js and style.css implement Rise reading and search.
-- res/drawable/compass.xml is the launcher icon. The two illustrated shelf banners are packaged locally.
+- `lib/main.dart` opens the library, handles navigation and connects to Android. `lib/atlas.dart` builds search and reverse indexes, calculates type matchups and migrates saved records.
+- `lib/library.dart`, `lib/pokemon.dart` and `lib/rise.dart` render the collections with Flutter widgets.
+- `assets/games.json` contains edition-specific chapters, teams and tasks. `assets/dex.json` contains species, moves, regions and type tables. `assets/places.json` holds encounter leads. `assets/rise.json` includes the field guide and walkthrough steps. These are the editable source catalogs, converted from revision `751c3c1`. Preserve game and entry IDs. Append new chapters and tasks, or migrate saved indices when changing their order.
+- `android/app/src/main/java/ph/kamurafield/guide/MainActivity.java` implements the local storage channel and one-time legacy import. No guides run in WebView.
 
-## Build locally
+## Build and test
 
-Use a Linux shell with JDK 17 or newer, Android SDK platform 35, build tools 35 and zip. Use your own signing key. Set BT to the absolute build tools directory, ANDROID_JAR to the platform android.jar, SIGN_KEY to the absolute path of your keystore and KEY_PASS to its password via the environment. Run bash build.sh. ECJ is an optional path to the Eclipse compiler jar in place of javac.
+Use Flutter 3.35.7, Java 21, Android SDK platform 35, build tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Dependency installation requires network access on the build machine.
 
-The distributed APK signing key is private and excluded. A build signed with your own key cannot replace an installed copy signed with a different key. To test a separately signed build alongside the original, change the manifest package and give the activity its full original Java class name. Preserve the same package ID and signing key for your own future updates.
+```sh
+flutter pub get
+dart analyze lib test
+flutter test --no-pub
+flutter build apk --release --no-pub
+```
+
+The output is `build/app/outputs/flutter-apk/app-release.apk`. A local build without production credentials uses a debug certificate. Test it on a separate device or emulator. The application ID remains `ph.kamurafield.guide`. An update requires the original signing key and a higher build number. Use `--build-number` if necessary.
+
+GitHub Actions runs checks and uploads a preview GameAtlas.apk on pull requests and pushes to main. Release tags beginning with v require repository secrets `ATLAS_KEYSTORE_BASE64`, `ATLAS_STORE_PASSWORD`, `ATLAS_KEY_PASSWORD` and `ATLAS_ALIAS`. For a local signed build use the same password and alias environment variables and set `ATLAS_KEYSTORE` to the absolute keystore path. Keep signing credentials outside the repository.
 
 ## Rise references
 
@@ -57,8 +67,6 @@ The distributed APK signing key is private and excluded. A build signed with you
 
 Use the in-game counter and Hunter’s Notes for your platform and save. The archive includes a complete buildable snapshot and requires no data download.
 
-## UI checks
+## Upgrade smoke test
 
-Run python3 verify.py with the Python Playwright package and its Chromium browser installed. Set CHROME if you prefer another Chromium binary. The script disables network access, walks every entry, tests a quest and a gathering plot, checks a Palico unlock and a recipe, and checks local persistence after a reload.
-
-The offline verification also checks Pokémon pages, narrow layouts, filters, type effectiveness, switching games, separate caught lists, and saved chapters and objectives. Rendering tests cover program behavior and data integrity. They do not establish in-game accuracy.
+On an emulator, sign both versions with the same test key. In 2.0 bookmark a Rise item, clear a quest, catch a species in Sword and complete an Arceus request. Install 3.0 over it without uninstalling. In airplane mode verify those entries and check that Shield and the national catch list remain independent. Undo a completion and restart. The undone entry should stay unchecked. Repeat on a fresh installation to check the empty state. Automated tests cover the data conversion and mocked channel, while the device test exercises Android WebView and SQLite together.
