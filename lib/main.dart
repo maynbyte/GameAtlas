@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'atlas.dart';
+import 'pokemon_art.dart';
 
 part 'library.dart';
 part 'pokemon.dart';
@@ -281,6 +282,7 @@ class _ReaderState extends State<Reader> with RouteAware {
     String title,
     String sub,
     String next, {
+    Widget? leading,
     IconData icon = Icons.menu_book_outlined,
     Color color = mint,
   }) {
@@ -296,10 +298,12 @@ class _ReaderState extends State<Reader> with RouteAware {
             horizontal: 13,
             vertical: 3,
           ),
-          leading: Icon(
-            complete ? Icons.check_circle : icon,
-            color: complete ? mint : color,
-          ),
+          leading:
+              leading ??
+              Icon(
+                complete ? Icons.check_circle : icon,
+                color: complete ? mint : color,
+              ),
           title: Text(
             title,
             style: const TextStyle(fontWeight: FontWeight.w600),

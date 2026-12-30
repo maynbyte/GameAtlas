@@ -20,6 +20,20 @@ jobs:
         with:
           flutter-version: '3.35.7'
           cache: true
+      - name: Cache offline Pokédex artwork
+        id: artwork
+        uses: actions/cache@v4
+        with:
+          path: assets/pokemon/*.webp
+          key: pokedex-${{ runner.os }}-${{ hashFiles('tool/prepare_artwork.sh', 'assets/dex.json') }}
+      - name: Prepare offline Pokédex artwork
+        if: steps.artwork.outputs.cache-hit != 'true'
+        run: |
+          if ! command -v convert || ! command -v jq; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick jq
+          fi
+          bash tool/prepare_artwork.sh
       - run: flutter pub get
       - run: dart analyze lib test
       - run: flutter test --no-pub

@@ -154,7 +154,7 @@ extension Library on _ReaderState {
 
   List<Widget> about() => [
     titleText('Game Atlas'),
-    note('3.0  ·  Unofficial offline companion', color: mint),
+    note('3.1  ·  Unofficial offline companion', color: mint),
     heading('On this device'),
     note(
       'Bookmarks, caught lists and completed objectives are stored locally. Each edition and the National Pokédex have separate records. Nothing syncs with the games. Uninstalling or clearing app data erases your progress.',
@@ -165,7 +165,7 @@ extension Library on _ReaderState {
     ),
     heading('References and credits'),
     note(
-      'PokéAPI supplied species, moves and type data. Encounter and guide references include Serebii, Pokémon Database and Nintendo Life. Monster Hunter references include MHRice and Capcom.',
+      'PokéAPI supplied species, moves, type data and official artwork. Pokémon artwork © The Pokémon Company. Encounter and guide references include Serebii, Pokémon Database and Nintendo Life. Monster Hunter references include MHRice and Capcom.',
     ),
     tile('Rise sources and coverage', 'Guide information', 'gabout'),
     note(

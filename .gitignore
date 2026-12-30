@@ -17,3 +17,4 @@ android/app/.cxx/
 key.properties
 .env*
 .DS_Store
+assets/pokemon/*.webp

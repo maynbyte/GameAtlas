@@ -1,4 +1,4 @@
-# Game Atlas 3.0
+# Game Atlas 3.1
 
 Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
 
@@ -18,6 +18,14 @@ Use the library search for a game, Pokémon, chapter title, Rise quest, item or 
 - 10 quick guides for spin-offs and companion apps, and 6 Nintendo Classics guides. These are starting strategies. The collection focuses on original Switch titles and does not claim to cover every release, optional activity, event or downloadable feature.
 - 1,025 national species with regional indices, stats, types, evolution families, encounter leads, and level and machine moves where indexed. National numbers are used throughout. Selection of a form changes its profile, while location leads and catch tracking apply to the species. Forms, stats, abilities and evolution branches can span multiple games. Location information may include the other edition, a trade, transfer, limited event or evolution. Check game-specific requirements before planning a transfer.
 - Type matchups exclude battle modifiers and abilities. Opponents may vary with starter and version. The route is one suggested order. The guide is a personal reference snapshot and has not been validated through individual playthroughs of every game.
+
+## Offline Pokédex artwork
+
+Each species has a thumbnail and a larger profile illustration. The selected form changes the artwork. The standard illustration is labeled for Koraidon’s Limited and Swimming Builds and Miraidon’s Low Power and Aquatic Modes because the source has no matching pictures for these four forms. Catch progress stays linked to the species and edition.
+
+The build uses [PokéAPI’s official artwork collection](https://github.com/PokeAPI/sprites/tree/98a4cf94388cbe17071e060640be8a217a1c7a93/sprites/pokemon/other/official-artwork), the same source used by the API’s `sprites.other["official-artwork"].front_default` field. A single checkout supplies illustrations for 1,025 species and 322 alternate forms. The app reuses one 224-pixel WebP across all editions and views. A local conversion measured 9.93 MB of images from 175.43 MB of PNGs. Exact sizes depend on the encoder. No requests, accounts or cache management are needed on the phone.
+
+Pokémon artwork © The Pokémon Company. See the [upstream image notice](https://github.com/PokeAPI/sprites/blob/98a4cf94388cbe17071e060640be8a217a1c7a93/LICENCE.txt). Game Atlas is an independent guide.
 
 ## Pokémon references
 
@@ -45,9 +53,12 @@ The bundled data includes 701 fixed quest entries with rank and locale variants,
 
 ## Build and test
 
-Use Flutter 3.35.7, Java 21, Android SDK platform 35, build tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Dependency installation requires network access on the build machine.
+Use Flutter 3.35.7, Java 21, Android SDK platform 35, build tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. The first build also needs Bash, Git with sparse checkout, jq, ImageMagick with WebP support and a network connection. On Ubuntu or WSL install the tools with `sudo apt install git jq imagemagick`. Run the artwork step from the repository root once after cloning or when the catalog or conversion script changes. Generated WebPs are ignored by Git. GitHub Actions prepares and caches them automatically.
+
+For offline regeneration, set `POKEAPI_SPRITES_DIR` to an absolute path to an existing clean PokéAPI sprites checkout with the pinned commit and the official artwork directory present. The test suite checks the asset manifest, decodes every illustration and enforces a 12 MiB artwork budget.
 
 ```sh
+bash tool/prepare_artwork.sh
 flutter pub get
 dart analyze lib test
 flutter test --no-pub
@@ -65,7 +76,7 @@ GitHub Actions runs checks and uploads a preview GameAtlas.apk on pull requests 
 - [Capcom quest types](https://game.capcom.com/manual/MHRISE/en/steam/page/6/3) and [Palicoes](https://game.capcom.com/manual/Multi-Platform/en/windows/page/12/2)
 - [High Ground Gaming Palico move reference](https://www.highgroundgaming.com/mhr-palico-guide/)
 
-Use the in-game counter and Hunter’s Notes for your platform and save. The archive includes a complete buildable snapshot and requires no data download.
+Use the in-game counter and Hunter’s Notes for your platform and save. The installed app includes the guides and artwork for offline use.
 
 ## Upgrade smoke test
 
