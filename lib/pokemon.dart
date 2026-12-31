@@ -31,6 +31,8 @@ extension Pokemon on _ReaderState {
           norm('pokemon${x['n']}${x['r']}').contains(query);
     }).toList();
     return [
+      tile('Pokémon tools', 'Moves, items, abilities and natures', 'field'),
+      tile('Team builder', 'Compare stats and weaknesses', 'team'),
       search('Game title or region'),
       chips('category', ['All', 'Adventure', 'Spin-offs', 'Classics']),
       if (games.isEmpty) empty(),
@@ -350,6 +352,7 @@ extension Pokemon on _ReaderState {
                 'species:$k:$id',
               ),
         ]),
+      ...breeding(id),
       heading('Defensive matchups'),
       ...defense(x['t']),
       note('Abilities and battle rules may change damage.'),
@@ -398,6 +401,9 @@ extension Pokemon on _ReaderState {
       _ => 'Lv. ${move[0]}',
     };
     return ListTile(
+      onTap: a.field.containsKey('move${move[1]}')
+          ? () => go('field:move${move[1]}')
+          : null,
       title: Text(data[0]),
       subtitle: Text('$method  ·  ${typesText([data[1]])}'),
     );

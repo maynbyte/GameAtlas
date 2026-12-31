@@ -6,6 +6,7 @@ import 'pokemon_art.dart';
 
 part 'library.dart';
 part 'pokemon.dart';
+part 'field.dart';
 part 'rise.dart';
 
 final _routes = RouteObserver<PageRoute<dynamic>>();
@@ -36,7 +37,7 @@ Future<Progress> loadProgress(Atlas atlas) async {
 
 Future<(Atlas, Progress)> loadLibrary() async {
   final files = await Future.wait([
-    for (final key in ['rise', 'games', 'dex', 'places'])
+    for (final key in ['rise', 'games', 'dex', 'places', 'field'])
       rootBundle.loadString('assets/$key.json'),
   ]);
   final atlas = await compute(Atlas.parse, files);
@@ -217,6 +218,8 @@ class _ReaderState extends State<Reader> with RouteAware {
         game == '' ? 'National Pokédex' : a.games[game]['n'] as String,
         species(),
       ),
+      'field' => ('Pokémon tools', fieldGuide()),
+      'team' => ('Team builder', teamBuilder()),
       'types' => ('Type matchups', matchups()),
       'saved' => ('Saved', saved()),
       'about' => ('About', about()),

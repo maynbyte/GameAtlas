@@ -14,6 +14,7 @@ String number(String id) => id.padLeft(4, '0');
 bool vintage(String g) => g == 'fr' || g == 'lg';
 
 class Atlas {
+  Json field = {};
   final Json rise, games, dex, places;
   final names = <String, String>{},
       search = <String, String>{},
@@ -96,7 +97,7 @@ class Atlas {
     jsonDecode(files[1]),
     jsonDecode(files[2]),
     jsonDecode(files[3]),
-  );
+  )..field = files.length > 4 ? jsonDecode(files[4])['data'] : {};
   List<String> findRise(String q, Iterable<String> ids) {
     if (q.isEmpty) return ids.toList();
     int score(String k) => names[k] == q
@@ -172,6 +173,7 @@ class Atlas {
 
 // Stable edition-qualified keys keep the national list separate from each game.
 class Progress {
+  final team = <String>[];
   final saved = <String>{}, done = <String>{};
   final recent = <String>[];
   String last = '';
@@ -186,6 +188,7 @@ class Progress {
   int count(String prefix) => done.where((v) => v.startsWith(prefix)).length;
   String encode() => jsonEncode({
     'version': 1,
+    'team': team,
     'saved': saved.toList(),
     'done': done.toList(),
     'recent': recent,
@@ -196,6 +199,11 @@ class Progress {
     final Json data = jsonDecode(raw);
     if (data['version'] != 1)
       throw const FormatException('Unknown save version');
+    team.addAll(
+      seq(
+        data['team'],
+      ).whereType<String>().where(a.species.containsKey).toSet().take(6),
+    );
     saved.addAll((data['saved'] as List).cast<String>().where(a.valid));
     done.addAll((data['done'] as List).cast<String>().where(a.valid));
     recent.addAll(

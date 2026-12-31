@@ -17,7 +17,7 @@ if [[ -z "${POKEAPI_SPRITES_DIR:-}" ]]; then
   git init -q "$repo"
   git -C "$repo" remote add origin https://github.com/PokeAPI/sprites.git
   git -C "$repo" fetch -q --filter=blob:none --depth=1 origin "$revision"
-  git -C "$repo" sparse-checkout set --no-cone "/$folder/*.png" "!/$folder/shiny/"
+  git -C "$repo" sparse-checkout set --no-cone "/$folder/*.png" "/$folder/shiny/*.png"
   git -C "$repo" checkout -q --detach FETCH_HEAD
 fi
 [[ $(git -C "$repo" rev-parse HEAD) == "$revision" ]] || { echo 'Wrong PokéAPI revision' >&2; exit 1; }
@@ -41,3 +41,15 @@ mkdir -p assets/pokemon
 rm -f assets/pokemon/*.webp
 mv "$target"/*.webp assets/pokemon/
 wc -c assets/pokemon/*.webp | tail -1
+
+# Smaller national shiny previews, kept out of the standard artwork directory.
+mkdir -p "$work/shiny" assets/shiny
+export shiny="$work/shiny"
+jq -r '.p | keys[]' assets/dex.json | xargs -P 4 -n 1 bash -ec '
+  if [[ -s "$source_dir/shiny/$1.png" ]]; then
+    convert "$source_dir/shiny/$1.png" -resize 132x132 -strip -quality 70 "$shiny/$1.webp"
+  fi
+' _
+test -f "$work/shiny/1.webp"
+rm -f assets/shiny/*.webp
+mv "$work/shiny"/*.webp assets/shiny/

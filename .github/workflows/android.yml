@@ -27,11 +27,14 @@ jobs:
           restore-keys: atlas-data-v1-
       - run: python3 -m unittest discover -s tool
       - run: python3 tool/data.py
+      - run: python3 tool/field.py
       - name: Cache offline Pokédex artwork
         id: artwork
         uses: actions/cache@v4
         with:
-          path: assets/pokemon/*.webp
+          path: |
+            assets/pokemon/*.webp
+            assets/shiny/*.webp
           key: pokedex-${{ runner.os }}-${{ hashFiles('tool/prepare_artwork.sh', 'assets/dex.json') }}
       - name: Prepare offline Pokédex artwork
         if: steps.artwork.outputs.cache-hit != 'true'
