@@ -3,7 +3,9 @@ import json
 from data import HYRULE, Path, fetch
 
 BOTW = 'https://objmap.zeldamods.org/game_files/'
-TITLES = {'botw':(BOTW,380,136)}
+TOTK = ('https://raw.githubusercontent.com/zeldamods/objmap-totk/'
+        '271ecbd3a95fdf4c75a20df26b8562b6027e0bb7/public/game_files/')
+TITLES = {'botw':(BOTW,380,136),'totk':(TOTK,500,152)}
 
 
 def read(url,valid):
@@ -37,6 +39,10 @@ def collection(game):
     places=read(maps+'text/StaticMsg/LocationMarker.json',lambda x:len(x)>100)
     hints=json.loads(Path('tool/'+game+'_hints.json').read_bytes())
     groups={'Dungeon':'Shrines','Korok':'Koroks','Tower':'Towers','Place':'Settlements'}
+    if game=='totk':
+        groups.update(CheckPoint='Lightroots',Dispenser='Devices',Chasm='Chasms',
+                      DragonTears='Dragon tears')
+        markers['Dispenser']=markers['Dispensers']
     regions={}
     if game=='botw':
         for r in read(HYRULE+'regions/all',lambda x:len(x['data'])>=8)['data']:
@@ -44,11 +50,23 @@ def collection(game):
                 regions[s['name'].lower()]=r['name'].title()
     for kind,group in groups.items():
         for x in markers[kind]:
-            key=x.get('MessageID') or x['id']
+            key=x['id'] if kind=='Dispenser' else x.get('MessageID') or x['id']
+            if kind=='Place' and key in result:
+                continue  # Near/far labels for the same statue
             pos=x['Translate']
             coords=[round(pos['X']),-round(pos['Z']),round(pos['Y'])]
             label=places.get(key,key)
             lines=[]
+            if kind=='Dispenser':
+                label='Zonai dispenser · '+x['map_name'].replace('_',' ')
+                lines.append(' · '.join(x['ui_equip']))
+            if kind=='CheckPoint':
+                lines.append('Surface partner · '+names[key.replace('CheckPoint','Dungeon')])
+            if game=='totk' and kind=='Dungeon':
+                root=places.get(key.replace('Dungeon','CheckPoint'))
+                lines.append('Depths partner · '+root if root else 'Sky shrine')
+                if x.get('ShrineInCave'):
+                    lines.append('Look for a cave entrance.')
             if kind=='Korok':
                 label='Korok '+key
                 key='Korok'+key

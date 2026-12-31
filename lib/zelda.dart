@@ -73,6 +73,14 @@ extension Zelda on _ReaderState {
     final x = a.zelda[game]?[id];
     if (x == null) return [nextButton('Get guide', 'packs')];
     final xyz = seq(x['xyz']);
+    final partner = id.startsWith('Dungeon')
+        ? id.replaceFirst('Dungeon', 'CheckPoint')
+        : id.startsWith('CheckPoint')
+        ? id.replaceFirst('CheckPoint', 'Dungeon')
+        : '';
+    final materials = obj(
+      a.zelda[game],
+    ).keys.where((k) => a.zelda[game][k]['fuse'] is num);
     return [
       note(
         '${x["group"]} ${x["number"] == null ? "" : "· #${x["number"]}"}',
@@ -86,6 +94,22 @@ extension Zelda on _ReaderState {
       if (xyz.isNotEmpty) ...[
         note('East / north / elevation · ${xyz.join(" / ")}'),
         nextButton('Show on map', 'map:$game:$id'),
+      ],
+      if (game == 'totk' && a.zelda[game][partner] != null)
+        zTile(game, partner),
+      if (game == 'totk' && x['attack'] is num && x['attack'] > 0) ...[
+        heading('Fuse estimate'),
+        select('Material', 'material', {
+          '': 'Choose a material',
+          for (final k in materials) k: a.zelda[game][k]['n'],
+        }),
+        if (pick('material') != '')
+          note(
+            '${x["attack"]} + ${a.zelda[game][pick("material")]["fuse"]} = ${x["attack"] + a.zelda[game][pick("material")]["fuse"]} attack',
+          ),
+        note(
+          'Simple base sum only. Special weapon traits, bows and conditional bonuses can change the result.',
+        ),
       ],
       toggle('Mark complete', 'Completed'),
       note('Hyrule Compendium · ZeldaMods Object Map · Game Atlas field notes'),

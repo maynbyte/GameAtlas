@@ -4,7 +4,10 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'atlas.dart';
 
-const zeldaTitles = {'botw': 'Breath of the Wild'};
+const zeldaTitles = {
+  'botw': 'Breath of the Wild',
+  'totk': 'Tears of the Kingdom',
+};
 const packNames = {
   ...zeldaTitles,
   'shiny': 'Pokémon · Shiny previews',

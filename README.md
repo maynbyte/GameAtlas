@@ -1,4 +1,4 @@
-# Game Atlas 3.6
+# Game Atlas 3.7
 
 Game Atlas is an unofficial, English-language offline Android guide. It covers Monster Hunter Rise with Sunbreak, Pokémon on Nintendo Switch and The Legend of Zelda. The included collections work offline. Optional packs use GitHub Releases. Games, online services, subscriptions and DLC are separate from this guide.
 
@@ -121,3 +121,9 @@ claim of a solution for every shrine. The compendium excludes artwork and
 verbatim game descriptions. Branch builds include the small data preview for
 testing. Tagged builds offer it separately in the wiki manager. All keys are
 scoped by title and survive pack removal.
+
+Tears of the Kingdom uses the explicit `game=totk` query and the
+[ZeldaMods TotK data](https://github.com/zeldamods/objmap-totk). The map links
+surface shrines with Lightroots and indexes device dispensers. Korok markers
+count puzzle sites, not the number of seeds awarded. The Fuse estimate is a
+simple sum. Special effects are excluded.

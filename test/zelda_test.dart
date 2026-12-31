@@ -20,6 +20,20 @@ void main() {
         hasLength(g == 'botw' ? 136 : 152),
       );
       expect(rows.values.where((x) => x['group'] == 'Koroks'), hasLength(900));
+      if (g == 'totk') {
+        expect(
+          rows.values.where((x) => x['group'] == 'Lightroots'),
+          hasLength(120),
+        );
+        expect(
+          rows.values.where((x) => x['group'] == 'Devices'),
+          hasLength(30),
+        );
+        expect(
+          rows['Dungeon000']['text'],
+          contains(rows['CheckPoint000']['n']),
+        );
+      }
       for (final id in rows.keys) {
         expect(a.valid('z:$g:$id'), isTrue, reason: id);
       }

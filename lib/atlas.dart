@@ -161,7 +161,7 @@ class Atlas {
 
   bool valid(String key) {
     if (rise.containsKey(key)) return true;
-    if (RegExp(r'^z:botw:[A-Za-z0-9_-]+$').hasMatch(key)) return true;
+    if (RegExp(r'^z:(botw|totk):[A-Za-z0-9_-]+$').hasMatch(key)) return true;
     final parts = key.split(':');
     if (parts.length != 3) return false;
     final g = parts[1], id = parts[2];
