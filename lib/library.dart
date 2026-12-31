@@ -53,6 +53,15 @@ extension Library on _ReaderState {
     final q = query;
     final hits = <Widget>[];
     if (q.isNotEmpty) {
+      for (final g in zeldaTitles.keys) {
+        if (norm('The Legend of Zelda ${zeldaTitles[g]} $g').contains(q))
+          hits.add(zeldaTile(g));
+        for (final k in obj(
+          a.zelda[g],
+        ).keys.where((id) => norm(a.zelda[g][id]['n']).contains(q)).take(12)) {
+          hits.add(zTile(g, k));
+        }
+      }
       if ('monsterhunterrisesunbreak'.contains(q))
         hits.add(tile('Monster Hunter Rise', 'Field guide', 'rise'));
       if ('pokemon'.contains(q))
@@ -101,6 +110,8 @@ extension Library on _ReaderState {
           '${a.games.length} guides  ·  1,025 species',
           'catalog',
         ),
+        heading('The Legend of Zelda'),
+        for (final g in zeldaTitles.keys) zeldaTile(g),
         tile(
           'Wiki manager',
           'Download, update or remove optional packs',
@@ -135,6 +146,8 @@ extension Library on _ReaderState {
       (k) => game == '' || k.split(':').elementAtOrNull(1) == game,
     );
     return [
+      for (final key in items.where((k) => k.startsWith('z:')))
+        zTile(key.split(':')[1], key.split(':').last),
       if (items.isEmpty) note('Tap the bookmark in a guide to save it here.'),
       if (game == '' && items.any(a.rise.containsKey)) ...[
         heading('Monster Hunter Rise'),
@@ -160,7 +173,7 @@ extension Library on _ReaderState {
 
   List<Widget> about() => [
     titleText('Game Atlas'),
-    note('3.5  ·  Unofficial offline companion', color: mint),
+    note('3.6  ·  Unofficial offline companion', color: mint),
     heading('On this device'),
     note(
       'Bookmarks, caught lists and completed objectives are stored locally. Each edition and the National Pokédex have separate records. Nothing syncs with the games. Uninstalling or clearing app data erases your progress.',
@@ -171,7 +184,7 @@ extension Library on _ReaderState {
     ),
     heading('References and credits'),
     note(
-      'PokéAPI supplied species, moves, type data and official artwork. Pokémon artwork © The Pokémon Company. Encounter and guide references include Serebii, Pokémon Database and Nintendo Life. Monster Hunter references include MHRice and Capcom.',
+      'PokéAPI supplied species, moves, type data and official artwork. Pokémon artwork © The Pokémon Company. Encounter and guide references include Serebii, Pokémon Database and Nintendo Life. Monster Hunter references include MHRice and Capcom. Zelda data from Hyrule Compendium API V3 and ZeldaMods Object Map. Map plots show approximate positions.',
     ),
     tile('Rise sources and coverage', 'Guide information', 'gabout'),
     note(

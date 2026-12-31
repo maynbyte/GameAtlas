@@ -1,0 +1,43 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_atlas/atlas.dart';
+import 'package:game_atlas/main.dart';
+import 'package:game_atlas/packs.dart';
+
+void main() {
+  final a = Atlas({}, {}, {'p': <String, dynamic>{}}, {});
+  for (final g in zeldaTitles.keys) {
+    final pack = Directory(
+      'packs',
+    ).listSync().whereType<File>().singleWhere((f) => f.path.contains('/$g-'));
+    final Json rows = jsonDecode(pack.readAsStringSync())['data'];
+    a.zelda[g] = rows;
+    test('$g map and collection records have stable save keys', () {
+      expect(
+        rows.values.where((x) => x['group'] == 'Shrines'),
+        hasLength(g == 'botw' ? 136 : 152),
+      );
+      expect(rows.values.where((x) => x['group'] == 'Koroks'), hasLength(900));
+      for (final id in rows.keys) {
+        expect(a.valid('z:$g:$id'), isTrue, reason: id);
+      }
+      final p = Progress()..done.add('z:$g:Dungeon000');
+      expect(Progress.decode(a, p.encode()).done, p.done);
+    });
+    testWidgets('$g opens map and details', (t) async {
+      for (final route in [
+        'zelda:$g',
+        'map:$g:Dungeon000',
+        'z:$g:Dungeon000',
+      ]) {
+        await t.pumpWidget(
+          MaterialApp(home: Reader(a, Progress(), route, key: ValueKey(route))),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+    });
+  }
+}

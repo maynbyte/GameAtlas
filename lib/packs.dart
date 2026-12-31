@@ -4,7 +4,9 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'atlas.dart';
 
+const zeldaTitles = {'botw': 'Breath of the Wild'};
 const packNames = {
+  ...zeldaTitles,
   'shiny': 'Pokémon · Shiny previews',
   'field': 'Pokémon · Reference update',
   'gear': 'Rise · Smithy update',
@@ -40,6 +42,7 @@ class PackStore {
 
   void apply(Atlas a, String key, Json data, List<int> bytes) {
     installed[key] = data;
+    if (zeldaTitles.containsKey(key)) a.zelda[key] = data;
     hashes[key] = sha256.convert(bytes).toString();
     sizes[key] = bytes.length;
     if (key == 'field') a.field = data;
@@ -114,6 +117,10 @@ class PackStore {
       if (await f.exists()) await f.delete();
     }
     installed.remove(key);
+    if (zeldaTitles.containsKey(key)) {
+      a.zelda.remove(key);
+      if (a.previews.containsKey(key)) a.zelda[key] = a.previews[key];
+    }
     sizes.remove(key);
     hashes.remove(key);
     if (key == 'field') a.field = backup;

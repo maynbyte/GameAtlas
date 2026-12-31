@@ -13,6 +13,7 @@ part 'field.dart';
 part 'rise.dart';
 part 'forge.dart';
 part 'manager.dart';
+part 'zelda.dart';
 
 PackStore? packStore;
 
@@ -48,6 +49,10 @@ Future<(Atlas, Progress)> loadLibrary() async {
       rootBundle.loadString('assets/$key.json'),
   ]);
   final atlas = await compute(Atlas.parse, files);
+  atlas.previews.addAll(
+    jsonDecode(await rootBundle.loadString('assets/preview.json')),
+  );
+  atlas.zelda.addAll(atlas.previews);
   final dir = await _channel.invokeMethod<String>('directory');
   if (dir != null) {
     packStore = PackStore(Directory('$dir/packs'));
@@ -238,6 +243,9 @@ class _ReaderState extends State<Reader> with RouteAware {
       'types' => ('Type matchups', matchups()),
       'saved' => ('Saved', saved()),
       'about' => ('About', about()),
+      'zelda' => (zeldaTitles[game]!, hyrule()),
+      'z' => (zeldaTitles[game]!, zeldaEntry()),
+      'map' => ('Hyrule map', hyruleMap()),
       'packs' => ('Wiki manager', manager()),
       'forge' => ('Smithy', smithy()),
       'plan' => ('Hunting plan', huntingPlan()),

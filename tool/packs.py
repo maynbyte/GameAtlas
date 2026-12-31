@@ -1,5 +1,7 @@
 """Package optional offline content as immutable, checksummed release assets."""
+import os
 import base64
+from hyrule import TITLES, collection
 import json
 from data import Path, atomic, compact, digest
 
@@ -24,6 +26,13 @@ def build():
     catalog = dict(shiny=pack('shiny', shiny))
     for key in ['field','gear']:
         catalog[key]=pack(key,json.loads(Path(f'assets/{key}.json').read_bytes())['data'])
+    previews = {}
+    for key in TITLES:
+        data = collection(key)
+        catalog[key] = pack(key, data)
+        if os.getenv('GITHUB_REF_TYPE') != 'tag':
+            previews[key] = data
+    atomic(Path('assets/preview.json'), compact(previews))
     atomic(OUT/'atlas-v1.json',compact(catalog))
     print(catalog)
 

@@ -1,6 +1,6 @@
-# Game Atlas 3.5
+# Game Atlas 3.6
 
-Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. The included collections work offline. Optional packs use GitHub Releases. Games, online services, subscriptions and DLC are separate from this guide.
+Game Atlas is an unofficial, English-language offline Android guide. It covers Monster Hunter Rise with Sunbreak, Pokémon on Nintendo Switch and The Legend of Zelda. The included collections work offline. Optional packs use GitHub Releases. Games, online services, subscriptions and DLC are separate from this guide.
 
 ## Installation and updates
 
@@ -109,3 +109,15 @@ compatible release, the catalog will be unavailable. Standard Pokémon art
 remains bundled. Shiny previews are an optional pack. Downloads are foreground
 only. Interrupted downloads use HTTP ranges when supported. File length and
 SHA-256 are checked before atomic replacement.
+
+### Hyrule field guide
+
+The [Hyrule Compendium V3 API](https://github.com/gadhagod/Hyrule-Compendium-API)
+supplies searchable facts. [ZeldaMods](https://objmap.zeldamods.org/) supplies
+map positions and shrine names. Map markers show approximate locations on a
+coordinate grid, not terrain or travel routes. The story route, selected side
+activities and Great Plateau puzzle hints are original notes. There is no
+claim of a solution for every shrine. The compendium excludes artwork and
+verbatim game descriptions. Branch builds include the small data preview for
+testing. Tagged builds offer it separately in the wiki manager. All keys are
+scoped by title and survive pack removal.
