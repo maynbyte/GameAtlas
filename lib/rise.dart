@@ -85,7 +85,7 @@ extension Rise on _ReaderState {
         icon: e.value,
         color: amber,
       ),
-    ...links('Recently viewed', p.recent.take(5)),
+    ...links('Recently viewed', p.recent.where(a.rise.containsKey).take(5)),
     ...links('Hunter essentials', [
       'gstart',
       'gpath',
@@ -254,7 +254,7 @@ extension Rise on _ReaderState {
         _ => [
           for (final s in x['sections']) ...[
             heading(s[0]),
-            note(s[1], color: Colors.white),
+            note(s[1], color: bodyInk),
           ],
           ...links('Related entries', x['links']),
         ],
@@ -265,7 +265,7 @@ extension Rise on _ReaderState {
   List<Widget> quest(Json x) {
     final request = path.startsWith('r');
     return [
-      note(x['o'], color: Colors.white),
+      note(x['o'], color: bodyInk),
       if (request)
         note("Requested by ${x['who']}\nReward  ·  ${x['win']}")
       else ...[
@@ -339,7 +339,7 @@ extension Rise on _ReaderState {
       for (int i = 4; i <= best.length; i++) best[i - 1][i] as int,
     ].reduce((u, v) => u > v ? u : v);
     return [
-      if (x['tip'] != null) note(x['tip'], color: Colors.white),
+      if (x['tip'] != null) note(x['tip'], color: bodyInk),
       if (path.startsWith('m'))
         note(capture ? 'Capturable on ordinary hunts' : 'No capture rewards'),
       if (zones.isNotEmpty) ...[
@@ -434,7 +434,7 @@ extension Rise on _ReaderState {
     ];
     return [
       note("Rarity ${x['ra']}  ·  Carry ${x['max']}  ·  Sell ${x['sell']}"),
-      if (x['help'] != null) note(x['help'], color: Colors.white),
+      if (x['help'] != null) note(x['help'], color: bodyInk),
       for (final recipe in seq(x['make']))
         ...links('Craft ×${recipe[0]}', recipe[1]),
       if (drops.isNotEmpty) ...[

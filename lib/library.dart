@@ -29,7 +29,10 @@ extension Library on _ReaderState {
                     alignment: Alignment.bottomLeft,
                     padding: const EdgeInsets.all(18),
                     constraints: const BoxConstraints(minHeight: 142),
-                    child: titleText(title),
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(color: Colors.white),
+                      child: titleText(title),
+                    ),
                   ),
                 ),
               ),
@@ -38,7 +41,7 @@ extension Library on _ReaderState {
                 child: Row(
                   children: [
                     Expanded(child: note(subtitle)),
-                    const Icon(Icons.arrow_forward, color: mint),
+                    Icon(Icons.arrow_forward, color: mint),
                   ],
                 ),
               ),
@@ -53,6 +56,21 @@ extension Library on _ReaderState {
     final q = query;
     final hits = <Widget>[];
     if (q.isNotEmpty) {
+      for (final e in p.notes.entries.where((e) => norm(e.value).contains(q)))
+        hits.add(recordTile(e.key));
+      for (final id
+          in a.gear.keys.where((k) => norm(a.gear[k]['n']).contains(q)).take(6))
+        hits.add(gearTile(id));
+      for (final id
+          in a.field.keys
+              .where(
+                (k) =>
+                    a.field[k]['n'] != null &&
+                    norm(a.field[k]['n']).contains(q),
+              )
+              .take(6)) {
+        hits.add(tile(a.field[id]['n'], a.field[id]['group'], 'field:$id'));
+      }
       for (final g in zeldaTitles.keys) {
         if (norm('The Legend of Zelda ${zeldaTitles[g]} $g').contains(q))
           hits.add(zeldaTile(g));
@@ -91,7 +109,7 @@ extension Library on _ReaderState {
     }
     return [
       titleText('Game library'),
-      search('Games, Pokémon or quests'),
+      search('Guides, moves, gear or notes'),
       if (q.isNotEmpty) ...[
         if (hits.isEmpty) empty(),
         ...hits,
@@ -117,6 +135,12 @@ extension Library on _ReaderState {
           'Download, update or remove optional packs',
           'packs',
           icon: Icons.download_outlined,
+        ),
+        tile(
+          p.player,
+          'Progress, profiles and backups',
+          'profile',
+          icon: Icons.account_circle_outlined,
         ),
         heading('Quick access'),
         tile(
@@ -146,6 +170,17 @@ extension Library on _ReaderState {
       (k) => game == '' || k.split(':').elementAtOrNull(1) == game,
     );
     return [
+      if (game == '' && p.favorites.isNotEmpty) ...[
+        heading('Favorites'),
+        for (final key in p.favorites) recordTile(key),
+      ],
+      if (game == '' && p.notes.isNotEmpty) ...[
+        heading('Notes'),
+        for (final key in p.notes.keys) ...[
+          recordTile(key),
+          note(p.notes[key]!),
+        ],
+      ],
       for (final key in items.where((k) => k.startsWith('z:')))
         zTile(key.split(':')[1], key.split(':').last),
       if (items.isEmpty) note('Tap the bookmark in a guide to save it here.'),
@@ -173,7 +208,7 @@ extension Library on _ReaderState {
 
   List<Widget> about() => [
     titleText('Game Atlas'),
-    note('3.7  ·  Unofficial offline companion', color: mint),
+    note('3.8  ·  Unofficial offline companion', color: mint),
     heading('On this device'),
     note(
       'Bookmarks, caught lists and completed objectives are stored locally. Each edition and the National Pokédex have separate records. Nothing syncs with the games. Uninstalling or clearing app data erases your progress.',

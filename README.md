@@ -1,4 +1,4 @@
-# Game Atlas 3.7
+# Game Atlas 3.8
 
 Game Atlas is an unofficial, English-language offline Android guide. It covers Monster Hunter Rise with Sunbreak, Pokémon on Nintendo Switch and The Legend of Zelda. The included collections work offline. Optional packs use GitHub Releases. Games, online services, subscriptions and DLC are separate from this guide.
 
@@ -58,7 +58,11 @@ Use Flutter 3.35.7, Java 21, Android SDK platform 35, build tools 35.0.0, NDK 27
 For offline regeneration, set `POKEAPI_SPRITES_DIR` to an absolute path to an existing clean PokéAPI sprites checkout with the pinned commit and the official artwork directory present. The test suite checks the asset manifest, decodes every illustration and enforces a 12 MiB artwork budget.
 
 ```sh
+python3 tool/data.py
+python3 tool/field.py
+python3 tool/forge.py
 bash tool/prepare_artwork.sh
+python3 tool/packs.py
 flutter pub get
 dart analyze lib test
 flutter test --no-pub
@@ -67,7 +71,7 @@ flutter build apk --release --no-pub
 
 The output is `build/app/outputs/flutter-apk/app-release.apk`. A local build without production credentials uses a debug certificate. Test it on a separate device or emulator. The application ID remains `ph.kamurafield.guide`. An update requires the original signing key and a higher build number. Use `--build-number` if necessary.
 
-GitHub Actions runs checks and uploads a preview GameAtlas.apk on pull requests and pushes to main. Release tags beginning with v require repository secrets `ATLAS_KEYSTORE_BASE64`, `ATLAS_STORE_PASSWORD`, `ATLAS_KEY_PASSWORD` and `ATLAS_ALIAS`. For a local signed build use the same password and alias environment variables and set `ATLAS_KEYSTORE` to the absolute keystore path. Keep signing credentials outside the repository.
+GitHub Actions runs checks and uploads a preview GameAtlas.apk on pull requests, version branches and pushes to main. Release tags beginning with v require repository secrets `ATLAS_KEYSTORE_BASE64`, `ATLAS_STORE_PASSWORD`, `ATLAS_KEY_PASSWORD` and `ATLAS_ALIAS`. For a local signed build use the same password and alias environment variables and set `ATLAS_KEYSTORE` to the absolute keystore path. Keep signing credentials outside the repository.
 
 ## Rise references
 
@@ -127,3 +131,13 @@ Tears of the Kingdom uses the explicit `game=totk` query and the
 surface shrines with Lightroots and indexes device dispensers. Korok markers
 count puzzle sites, not the number of seeds awarded. The Fuse estimate is a
 simple sum. Special effects are excluded.
+
+### Profiles and backups
+
+Use the profile icon on the library to switch players, check completion,
+change theme or export the active profile to a JSON file. The Android document
+picker controls where backups are stored. Exports include personal notes in
+plain text. Import adds a separate player. Downloads and display preferences
+are shared across players. The existing v1 save record remains readable.
+Use the menu on a guide entry to favorite it or write a note. The Saved tab
+includes both. Search now covers notes, equipment and Pokémon reference names.

@@ -179,6 +179,72 @@ class Atlas {
 
 // Stable edition-qualified keys keep the national list separate from each game.
 class Progress {
+  String player = 'Player 1';
+  bool light = false;
+  final profiles = <String, String>{};
+  final notes = <String, String>{};
+  final favorites = <String>{};
+
+  String exportProfile() => jsonEncode({
+    'format': 'GameAtlas-1',
+    'name': player,
+    'records': records(),
+  });
+
+  void importProfile(Atlas a, String raw) {
+    final Json backup = jsonDecode(raw);
+    if (backup['format'] != 'GameAtlas-1' || backup['records'] is! Json)
+      throw const FormatException();
+    final candidate = Progress.decode(a, jsonEncode(backup['records']));
+    final label = (backup['name'] as String).trim();
+    if (label.isEmpty || label.length > 80) throw const FormatException();
+    var name = label;
+    for (int i = 2; name == player || profiles.containsKey(name); i++) {
+      name = '$label ($i)';
+    }
+    switchPlayer(a, name, initial: candidate);
+  }
+
+  void switchPlayer(Atlas a, String next, {Progress? initial}) {
+    if (next.isEmpty || next == player) return;
+    final target =
+        initial ??
+        (profiles.containsKey(next)
+            ? Progress.decode(a, profiles[next]!)
+            : Progress());
+    profiles[player] = jsonEncode(records());
+    profiles.remove(next);
+    player = next;
+    saved
+      ..clear()
+      ..addAll(target.saved);
+    done
+      ..clear()
+      ..addAll(target.done);
+    favorites
+      ..clear()
+      ..addAll(target.favorites);
+    recent
+      ..clear()
+      ..addAll(target.recent);
+    team
+      ..clear()
+      ..addAll(target.team);
+    notes
+      ..clear()
+      ..addAll(target.notes);
+    wishlist
+      ..clear()
+      ..addAll(target.wishlist);
+    armor
+      ..clear()
+      ..addAll(target.armor);
+    gathered
+      ..clear()
+      ..addAll(target.gathered);
+    last = target.last;
+  }
+
   final armor = <String, String>{}, wishlist = <String, String>{};
   final gathered = <String, int>{};
   final team = <String>[];
@@ -195,6 +261,14 @@ class Progress {
 
   int count(String prefix) => done.where((v) => v.startsWith(prefix)).length;
   String encode() => jsonEncode({
+    ...records(),
+    'player': player,
+    'profiles': profiles,
+    'light': light,
+  });
+  Json records() => {
+    'notes': notes,
+    'favorites': favorites.toList(),
     'version': 1,
     'team': team,
     'armor': armor,
@@ -204,12 +278,19 @@ class Progress {
     'done': done.toList(),
     'recent': recent,
     'last': last,
-  });
+  };
   Progress();
   Progress.decode(Atlas a, String raw) {
     final Json data = jsonDecode(raw);
     if (data['version'] != 1)
       throw const FormatException('Unknown save version');
+    player = data['player'] ?? 'Player 1';
+    light = data['light'] == true;
+    profiles.addAll(obj(data['profiles']).cast<String, String>());
+    obj(data['notes']).forEach((key, text) {
+      if (a.valid(key) && text is String) notes[key] = text;
+    });
+    favorites.addAll(seq(data['favorites']).whereType<String>().where(a.valid));
     obj(data['armor']).forEach((part, id) {
       if (a.gear[id]?['part'] == part) armor[part] = id;
     });
@@ -228,7 +309,7 @@ class Progress {
     saved.addAll((data['saved'] as List).cast<String>().where(a.valid));
     done.addAll((data['done'] as List).cast<String>().where(a.valid));
     recent.addAll(
-      (data['recent'] as List).cast<String>().where(a.rise.containsKey),
+      (data['recent'] as List).cast<String>().where(a.valid).take(12),
     );
     if (a.games.containsKey(data['last'])) last = data['last'];
   }

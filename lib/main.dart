@@ -14,16 +14,23 @@ part 'rise.dart';
 part 'forge.dart';
 part 'manager.dart';
 part 'zelda.dart';
+part 'profile.dart';
 
 PackStore? packStore;
 
 final _routes = RouteObserver<PageRoute<dynamic>>();
 const _channel = MethodChannel('atlas/local');
-const ink = Color(0xff0b1921),
-    panel = Color(0xff142934),
-    mint = Color(0xff69e2c5),
-    amber = Color(0xffffb678),
-    muted = Color(0xffb2c7ce);
+final lightMode = ValueNotifier(false);
+Color get ink =>
+    lightMode.value ? const Color(0xfff4f8f7) : const Color(0xff0b1921);
+Color get panel => lightMode.value ? Colors.white : const Color(0xff142934);
+Color get mint =>
+    lightMode.value ? const Color(0xff006451) : const Color(0xff69e2c5);
+Color get amber =>
+    lightMode.value ? const Color(0xff904400) : const Color(0xffffb678);
+Color get muted =>
+    lightMode.value ? const Color(0xff415966) : const Color(0xffb2c7ce);
+Color get bodyInk => lightMode.value ? const Color(0xff0b1921) : Colors.white;
 const tabs = ['library', 'dex', 'saved', 'about'];
 const destinations = [
   NavigationDestination(icon: Icon(Icons.explore_outlined), label: 'Library'),
@@ -58,7 +65,9 @@ Future<(Atlas, Progress)> loadLibrary() async {
     packStore = PackStore(Directory('$dir/packs'));
     await packStore!.start(atlas);
   }
-  return (atlas, await loadProgress(atlas));
+  final p = await loadProgress(atlas);
+  lightMode.value = p.light;
+  return (atlas, p);
 }
 
 void main() => runApp(const AtlasApp());
@@ -75,65 +84,69 @@ class _AtlasAppState extends State<AtlasApp> {
       ? loadLibrary()
       : Future.value(widget.initial);
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Game Atlas',
-    navigatorObservers: [_routes],
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: ink,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: mint,
-        brightness: Brightness.dark,
-        surface: panel,
-        primary: mint,
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: ink,
-        foregroundColor: Colors.white,
-        centerTitle: false,
-        scrolledUnderElevation: 0,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: panel,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: lightMode,
+    builder: (_, light, __) => MaterialApp(
+      title: 'Game Atlas',
+      navigatorObservers: [_routes],
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: light ? Brightness.light : Brightness.dark,
+        scaffoldBackgroundColor: ink,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: mint,
+          brightness: light ? Brightness.light : Brightness.dark,
+          surface: panel,
+          primary: mint,
+        ),
+        appBarTheme: AppBarTheme(
+          backgroundColor: ink,
+          foregroundColor: bodyInk,
+          centerTitle: false,
+          scrolledUnderElevation: 0,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: panel,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
-    ),
-    home: FutureBuilder(
-      future: loading,
-      builder: (context, snapshot) {
-        if (snapshot.hasError)
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(30),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Unable to open your guides or progress. Check storage and Android System WebView, then try again. Your previous records have been left in place.',
-                    ),
-                    FilledButton(
-                      onPressed: () => setState(() => loading = loadLibrary()),
-                      child: const Text('Retry'),
-                    ),
-                  ],
+      home: FutureBuilder(
+        future: loading,
+        builder: (context, snapshot) {
+          if (snapshot.hasError)
+            return Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(30),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Unable to open your guides or progress. Check storage and Android System WebView, then try again. Your previous records have been left in place.',
+                      ),
+                      FilledButton(
+                        onPressed: () =>
+                            setState(() => loading = loadLibrary()),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        if (!snapshot.hasData)
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        final (a, p) = snapshot.data!;
-        return Reader(a, p, 'library');
-      },
+            );
+          if (!snapshot.hasData)
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          final (a, p) = snapshot.data!;
+          return Reader(a, p, 'library');
+        },
+      ),
     ),
   );
 }
@@ -201,7 +214,7 @@ class _ReaderState extends State<Reader> with RouteAware {
       nav.popUntil((r) => r.isFirst);
       return;
     }
-    if (a.rise.containsKey(next)) {
+    if (a.valid(next)) {
       p.visit(next);
       save();
     }
@@ -226,8 +239,10 @@ class _ReaderState extends State<Reader> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final detail = a.valid(path);
     final (title, children) = switch (page) {
+      'profile' => ('My progress', profileView()),
       'library' => ('Game Atlas', library()),
       'catalog' => ('Pokémon', catalog()),
       'game' => ('Pokémon', adventure()),
@@ -260,6 +275,24 @@ class _ReaderState extends State<Reader> with RouteAware {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         actions: [
+          if (path == 'library')
+            IconButton(
+              tooltip: 'Profile and settings',
+              onPressed: () => go('profile'),
+              icon: const Icon(Icons.account_circle_outlined),
+            ),
+          if (detail)
+            IconButton(
+              tooltip: 'Personal notes and favorites',
+              onPressed: editEntry,
+              icon: Icon(
+                p.favorites.contains(path)
+                    ? Icons.star
+                    : p.notes.containsKey(path)
+                    ? Icons.sticky_note_2
+                    : Icons.more_vert,
+              ),
+            ),
           if (detail)
             IconButton(
               tooltip: p.saved.contains(path) ? 'Remove bookmark' : 'Bookmark',
@@ -276,8 +309,8 @@ class _ReaderState extends State<Reader> with RouteAware {
               icon: const Icon(Icons.home_outlined),
             )
           else
-            const Padding(
-              padding: EdgeInsets.only(right: 18),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
               child: Text('●  Offline', style: TextStyle(color: mint)),
             ),
         ],
@@ -313,7 +346,7 @@ class _ReaderState extends State<Reader> with RouteAware {
     String next, {
     Widget? leading,
     IconData icon = Icons.menu_book_outlined,
-    Color color = mint,
+    Color? color,
   }) {
     final complete = p.done.contains(next);
     return Padding(
@@ -331,7 +364,7 @@ class _ReaderState extends State<Reader> with RouteAware {
               leading ??
               Icon(
                 complete ? Icons.check_circle : icon,
-                color: complete ? mint : color,
+                color: complete ? mint : color ?? mint,
               ),
           title: Text(
             title,
@@ -339,7 +372,7 @@ class _ReaderState extends State<Reader> with RouteAware {
           ),
           subtitle: sub.isEmpty
               ? null
-              : Text(sub, style: const TextStyle(color: muted, fontSize: 13)),
+              : Text(sub, style: TextStyle(color: muted, fontSize: 13)),
           trailing: Icon(
             p.saved.contains(next) ? Icons.bookmark : Icons.chevron_right,
             size: 20,
@@ -463,9 +496,12 @@ Widget titleText(String s) => Padding(
     ),
   ),
 );
-Widget note(String s, {Color color = muted}) => Padding(
+Widget note(String s, {Color? color}) => Padding(
   padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
-  child: Text(s, style: TextStyle(color: color, height: 1.48, fontSize: 15)),
+  child: Text(
+    s,
+    style: TextStyle(color: color ?? muted, height: 1.48, fontSize: 15),
+  ),
 );
 Widget meter(int n, int total, String label) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,11 +535,11 @@ List<Widget> steps(List items) => [
             backgroundColor: panel,
             child: Text(
               '${i + 1}',
-              style: const TextStyle(color: mint, fontSize: 12),
+              style: TextStyle(color: mint, fontSize: 12),
             ),
           ),
         ),
-        Expanded(child: note(s, color: Colors.white)),
+        Expanded(child: note(s, color: bodyInk)),
       ],
     ),
 ];
