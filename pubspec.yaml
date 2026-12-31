@@ -1,10 +1,11 @@
 name: game_atlas
 description: Offline Game Atlas field guides for Android
-version: 3.4.0+5
+version: 3.5.0+6
 publish_to: none
 environment:
   sdk: '>=3.9.0 <4.0.0'
 dependencies:
+  crypto: ^3.0.6
   flutter:
     sdk: flutter
 dev_dependencies:
@@ -15,4 +16,3 @@ flutter:
   assets:
     - assets/
     - assets/pokemon/
-    - assets/shiny/

@@ -41,19 +41,28 @@ extension FieldGuide on _ReaderState {
           'In games with breeding, most pairs need opposite sexes and a shared egg group. Ditto pairs with most breedable species, including genderless ones, but never another Ditto. No-eggs species cannot breed.',
         ),
         note('Standard species artwork · Normal and shiny'),
-        Row(
-          children: [
-            for (final dir in ['pokemon', 'shiny'])
+        if (packStore?.installed['shiny']?[id] case final String bytes)
+          Row(
+            children: [
               Expanded(
                 child: Image.asset(
-                  'assets/$dir/$id.webp',
+                  'assets/pokemon/$id.webp',
                   height: 125,
-                  semanticLabel: dir == 'shiny' ? 'Shiny' : 'Normal',
+                  semanticLabel: 'Normal',
+                ),
+              ),
+              Expanded(
+                child: Image.memory(
+                  base64Decode(bytes),
+                  height: 125,
+                  semanticLabel: 'Shiny',
                   errorBuilder: (_, e, s) => note('Art unavailable'),
                 ),
               ),
-          ],
-        ),
+            ],
+          )
+        else
+          nextButton('Get the shiny preview pack', 'packs'),
         note('Artwork does not imply that the shiny can be obtained.'),
       ]),
       nextButton('Compare or build a team', 'team:$id'),

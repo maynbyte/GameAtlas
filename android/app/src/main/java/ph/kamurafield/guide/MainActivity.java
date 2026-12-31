@@ -24,6 +24,12 @@ public class MainActivity extends FlutterActivity {
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(), "atlas/local")
             .setMethodCallHandler((call, reply) -> {
                 switch (call.method) {
+                    case "directory": reply.success(getFilesDir().getAbsolutePath()); break;
+                    case "wifi":
+                        android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+                        android.net.NetworkCapabilities network = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                        reply.success(network != null && network.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI));
+                        break;
                     case "load": storage(null, reply); break;
                     case "store": storage((String) call.arguments, reply); break;
                     case "legacy": readLegacy(reply); break;

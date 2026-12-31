@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+import 'packs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +12,9 @@ part 'pokemon.dart';
 part 'field.dart';
 part 'rise.dart';
 part 'forge.dart';
+part 'manager.dart';
+
+PackStore? packStore;
 
 final _routes = RouteObserver<PageRoute<dynamic>>();
 const _channel = MethodChannel('atlas/local');
@@ -42,6 +48,11 @@ Future<(Atlas, Progress)> loadLibrary() async {
       rootBundle.loadString('assets/$key.json'),
   ]);
   final atlas = await compute(Atlas.parse, files);
+  final dir = await _channel.invokeMethod<String>('directory');
+  if (dir != null) {
+    packStore = PackStore(Directory('$dir/packs'));
+    await packStore!.start(atlas);
+  }
   return (atlas, await loadProgress(atlas));
 }
 
@@ -148,6 +159,8 @@ class _ReaderState extends State<Reader> with RouteAware {
   late final parts = path.split(':');
   late final page = parts.first;
   late String game = parts.length > 1 ? parts[1] : '';
+  String? busy, feedback;
+  double transfer = 0;
   final input = TextEditingController();
   final filters = <String, String>{};
   String get query => norm(input.text);
@@ -155,6 +168,7 @@ class _ReaderState extends State<Reader> with RouteAware {
   void change(VoidCallback action) => setState(action);
   @override
   void dispose() {
+    if (busy != null) packStore?.paused = true;
     _routes.unsubscribe(this);
     input.dispose();
     super.dispose();
@@ -224,6 +238,7 @@ class _ReaderState extends State<Reader> with RouteAware {
       'types' => ('Type matchups', matchups()),
       'saved' => ('Saved', saved()),
       'about' => ('About', about()),
+      'packs' => ('Wiki manager', manager()),
       'forge' => ('Smithy', smithy()),
       'plan' => ('Hunting plan', huntingPlan()),
       'rise' => ('Monster Hunter Rise', hunter()),

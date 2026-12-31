@@ -1,10 +1,10 @@
-# Game Atlas 3.4
+# Game Atlas 3.5
 
-Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
+Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. The included collections work offline. Optional packs use GitHub Releases. Games, online services, subscriptions and DLC are separate from this guide.
 
 ## Installation and updates
 
-Game Atlas uses Flutter 3.35.7, Dart, Material 3 and an Android Java bridge to SQLite. It supports Android 8 or newer. The app reads bundled JSON and WebP files and requests no Android permissions.
+Game Atlas uses Flutter 3.35.7, Dart, Material 3 and an Android Java bridge to SQLite. It supports Android 8 or newer. The app reads bundled JSON and WebP files and requests network state and Internet access for optional downloads.
 
 To keep existing records, install a higher build signed with the original key over Rise Field Guide 1.0 or Game Atlas 2.0. Keep Android System WebView enabled during that first launch. An upgrade with no SQLite snapshot reads the old localStorage keys at the original local origin, converts them and saves one SQLite record. The importer leaves the old keys intact. Once SQLite is populated the app reads only that snapshot. Clean installations skip the old origin. If reading or writing fails at startup, fix the reported issue and retry. Do not clear app storage or uninstall to resolve a signature mismatch. Both actions erase local progress.
 
@@ -101,3 +101,11 @@ Run `python3 tool/forge.py` to extract the Rise and Sunbreak smithy from
 neighbors. A wishlist counts one selected recipe per piece. Inventory counts
 are manual. The armor planner sums base values and raw skill points without
 upgrades, decorations, charms, or in-game set restrictions.
+
+Run `python3 tool/packs.py` after the data and artwork scripts and before
+testing. Tag builds publish the catalog and versioned packs alongside the APK.
+The wiki manager reads the latest GitHub release on request. Until the first
+compatible release, the catalog will be unavailable. Standard Pokémon art
+remains bundled. Shiny previews are an optional pack. Downloads are foreground
+only. Interrupted downloads use HTTP ranges when supported. File length and
+SHA-256 are checked before atomic replacement.
