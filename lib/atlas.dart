@@ -14,6 +14,7 @@ String number(String id) => id.padLeft(4, '0');
 bool vintage(String g) => g == 'fr' || g == 'lg';
 
 class Atlas {
+  Json gear = {};
   Json field = {};
   final Json rise, games, dex, places;
   final names = <String, String>{},
@@ -92,12 +93,15 @@ class Atlas {
       search[id] = norm(terms.whereType<Object>().join(' '));
     }
   }
-  static Atlas parse(List<String> files) => Atlas(
-    jsonDecode(files[0]),
-    jsonDecode(files[1]),
-    jsonDecode(files[2]),
-    jsonDecode(files[3]),
-  )..field = files.length > 4 ? jsonDecode(files[4])['data'] : {};
+  static Atlas parse(List<String> files) =>
+      Atlas(
+          jsonDecode(files[0]),
+          jsonDecode(files[1]),
+          jsonDecode(files[2]),
+          jsonDecode(files[3]),
+        )
+        ..field = files.length > 4 ? jsonDecode(files[4])['data'] : {}
+        ..gear = files.length > 5 ? jsonDecode(files[5])['data'] : {};
   List<String> findRise(String q, Iterable<String> ids) {
     if (q.isEmpty) return ids.toList();
     int score(String k) => names[k] == q
@@ -173,6 +177,8 @@ class Atlas {
 
 // Stable edition-qualified keys keep the national list separate from each game.
 class Progress {
+  final armor = <String, String>{}, wishlist = <String, String>{};
+  final gathered = <String, int>{};
   final team = <String>[];
   final saved = <String>{}, done = <String>{};
   final recent = <String>[];
@@ -189,6 +195,9 @@ class Progress {
   String encode() => jsonEncode({
     'version': 1,
     'team': team,
+    'armor': armor,
+    'wishlist': wishlist,
+    'gathered': gathered,
     'saved': saved.toList(),
     'done': done.toList(),
     'recent': recent,
@@ -199,6 +208,16 @@ class Progress {
     final Json data = jsonDecode(raw);
     if (data['version'] != 1)
       throw const FormatException('Unknown save version');
+    obj(data['armor']).forEach((part, id) {
+      if (a.gear[id]?['part'] == part) armor[part] = id;
+    });
+    obj(data['wishlist']).forEach((id, action) {
+      if (['Forge', 'Upgrade'].contains(action) && a.gear[id]?[action] != null)
+        wishlist[id] = action;
+    });
+    obj(data['gathered']).forEach((id, n) {
+      if (n is int && n > 0) gathered[id] = n;
+    });
     team.addAll(
       seq(
         data['team'],

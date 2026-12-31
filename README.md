@@ -1,4 +1,4 @@
-# Game Atlas 3.3
+# Game Atlas 3.4
 
 Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
 
@@ -95,3 +95,9 @@ Run `python3 tool/field.py` to build the national Pokémon reference. Re-run
 the artwork script for shiny previews. The team builder compares up to six
 standard species and stores the selection locally. Existing edition-specific
 evolution and type charts are still available.
+
+Run `python3 tool/forge.py` to extract the Rise and Sunbreak smithy from
+[MHRice](https://mhrise.mhrice.info/about.html). Upgrade paths show direct
+neighbors. A wishlist counts one selected recipe per piece. Inventory counts
+are manual. The armor planner sums base values and raw skill points without
+upgrades, decorations, charms, or in-game set restrictions.

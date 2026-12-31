@@ -1,0 +1,28 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_atlas/atlas.dart';
+
+void main() {
+  test('Equipment, material links and active plans survive upgrades', () {
+    final a = Atlas.parse([
+      for (final f in ['rise', 'games', 'dex', 'places', 'field', 'gear'])
+        File('assets/$f.json').readAsStringSync(),
+    ]);
+    expect(a.gear['GreatSword0']['Upgrade']['Ore points'], 8);
+    expect(a.gear['Head0']['Forge']['i0131'], 1);
+    expect(a.rise['i0131']['n'], 'Iron Ore');
+    for (final x in a.gear.values) {
+      for (final id in seq(x['next'])) {
+        expect(a.gear.containsKey(id), isTrue);
+      }
+    }
+    final p = Progress()
+      ..armor['Head'] = 'Head0'
+      ..wishlist['GreatSword0'] = 'Upgrade'
+      ..gathered['i0131'] = 2;
+    final r = Progress.decode(a, p.encode());
+    expect(r.armor, p.armor);
+    expect(r.gathered, p.gathered);
+    expect(r.wishlist, p.wishlist);
+  });
+}

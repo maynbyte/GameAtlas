@@ -8,6 +8,7 @@ part 'library.dart';
 part 'pokemon.dart';
 part 'field.dart';
 part 'rise.dart';
+part 'forge.dart';
 
 final _routes = RouteObserver<PageRoute<dynamic>>();
 const _channel = MethodChannel('atlas/local');
@@ -37,7 +38,7 @@ Future<Progress> loadProgress(Atlas atlas) async {
 
 Future<(Atlas, Progress)> loadLibrary() async {
   final files = await Future.wait([
-    for (final key in ['rise', 'games', 'dex', 'places', 'field'])
+    for (final key in ['rise', 'games', 'dex', 'places', 'field', 'gear'])
       rootBundle.loadString('assets/$key.json'),
   ]);
   final atlas = await compute(Atlas.parse, files);
@@ -223,6 +224,8 @@ class _ReaderState extends State<Reader> with RouteAware {
       'types' => ('Type matchups', matchups()),
       'saved' => ('Saved', saved()),
       'about' => ('About', about()),
+      'forge' => ('Smithy', smithy()),
+      'plan' => ('Hunting plan', huntingPlan()),
       'rise' => ('Monster Hunter Rise', hunter()),
       'board' => (boardTitle(game), board()),
       _ => ('Field guide', riseDetail()),

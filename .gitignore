@@ -24,3 +24,4 @@ tool/__pycache__/
 assets/versions.json
 assets/shiny/*.webp
 assets/field.json
+assets/gear.json

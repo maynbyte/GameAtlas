@@ -62,6 +62,12 @@ extension Rise on _ReaderState {
           ),
       ],
     ),
+    tile(
+      'Smithy',
+      'Equipment, upgrades and armor sets',
+      'forge',
+      icon: Icons.handyman_outlined,
+    ),
     heading('Explore'),
     for (final e in _icons.entries)
       tile(
@@ -338,6 +344,12 @@ extension Rise on _ReaderState {
         note(capture ? 'Capturable on ordinary hunts' : 'No capture rewards'),
       if (zones.isNotEmpty) ...[
         heading('Where to aim'),
+        select('Compare damage type', 'zone', {
+          for (var i = 1; i < labels.length; i++) '$i': labels[i],
+        }),
+        note(
+          'Best target · ${best[int.parse(pick("zone", "1")) - 1][0]} · ${best[int.parse(pick("zone", "1")) - 1][int.parse(pick("zone", "1"))]}',
+        ),
         for (int i = 1; i <= 3; i++) note('${labels[i]}  ·  ${best[i - 1][0]}'),
         note(
           maxElement == 0
