@@ -11,7 +11,7 @@ void main() {
       final temp = await Directory.systemTemp.createTemp();
       addTearDown(() => temp.delete(recursive: true));
       final store = PackStore(temp);
-      final a = Atlas({}, {}, {'p': {}}, {});
+      final a = Atlas({}, {}, {'p': <String,dynamic>{}}, {});
       store.catalog.addAll(
         jsonDecode(File('packs/atlas-v1.json').readAsStringSync()),
       );
