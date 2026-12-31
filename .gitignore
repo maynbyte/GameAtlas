@@ -18,3 +18,7 @@ key.properties
 .env*
 .DS_Store
 assets/pokemon/*.webp
+
+.atlas/
+tool/__pycache__/
+assets/versions.json

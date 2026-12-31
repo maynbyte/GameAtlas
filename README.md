@@ -1,4 +1,4 @@
-# Game Atlas 3.1
+# Game Atlas 3.2
 
 Game Atlas is an unofficial, English-language offline Android guide. It contains two collections, Monster Hunter Rise with Sunbreak and Pokémon on Nintendo Switch. No server, account, analytics or runtime download is needed. Games, online services, subscriptions and DLC are separate from this guide.
 
@@ -81,3 +81,12 @@ Use the in-game counter and Hunter’s Notes for your platform and save. The ins
 ## Upgrade smoke test
 
 On an emulator, sign both versions with the same test key. In 2.0 bookmark a Rise item, clear a quest, catch a species in Sword and complete an Arceus request. Install 3.0 over it without uninstalling. In airplane mode verify those entries and check that Shield and the national catch list remain independent. Undo a completion and restart. The undone entry should stay unchecked. Repeat on a fresh installation to check the empty state. Automated tests cover the data conversion and mocked channel, while the device test exercises Android WebView and SQLite together.
+
+### Reproducible data preparation
+
+Run `python3 tool/data.py` before building. It checks the four core datasets,
+records content versions and caches the pinned PokéAPI input. Set
+`ATLAS_REFRESH=1` to revalidate downloads. Invalid responses leave the last
+validated cache intact. The offline artwork script deduplicates Pokémon IDs
+before WebP conversion. User records remain in the separate SQLite database.
+Run `python3 -m unittest discover -s tool` for cache failure tests.

@@ -154,7 +154,7 @@ extension Library on _ReaderState {
 
   List<Widget> about() => [
     titleText('Game Atlas'),
-    note('3.1  ·  Unofficial offline companion', color: mint),
+    note('3.2  ·  Unofficial offline companion', color: mint),
     heading('On this device'),
     note(
       'Bookmarks, caught lists and completed objectives are stored locally. Each edition and the National Pokédex have separate records. Nothing syncs with the games. Uninstalling or clearing app data erases your progress.',
