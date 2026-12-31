@@ -145,7 +145,7 @@ extension Pokemon on _ReaderState {
                 member[0],
                 'Level ${member[1]}',
                 'species:$g:$id',
-                icon: Icons.catching_pokemon,
+                leading: thumbnail(g, id),
               )
             else
               note('${member[0]}  ·  Level ${member[1]}'),
@@ -177,13 +177,21 @@ extension Pokemon on _ReaderState {
   }
 
   String typesText(List types) => types.map((t) => a.types['$t']).join('  ·  ');
+  Widget thumbnail(String g, String id) => PokemonArt(
+    speciesId: id,
+    name: a.species[id]['n'],
+    formId: a.form(g, id),
+    thumbnail: true,
+    caught: p.done.contains('species:$g:$id'),
+  );
+
   Widget monTile(String g, String id) {
     final x = a.profile(g, id);
     return tile(
       a.species[id]['n'],
       '#${number(id)}  ·  ${typesText(x['t'])}${a.form(g, id) == '' ? '' : '  ·  ' + x['n']}',
       'species:$g:$id',
-      icon: Icons.catching_pokemon,
+      leading: thumbnail(g, id),
     );
   }
 
@@ -308,6 +316,12 @@ extension Pokemon on _ReaderState {
     return [
       note('National #${number(id)}', color: mint),
       titleText(pokemon['n']),
+      PokemonArt(
+        speciesId: id,
+        name: pokemon['n'],
+        formId: form,
+        formName: x['n'],
+      ),
       if (pokemon['f'] != null) ...[
         select('Form', 'form', {
           '': 'Standard form',
@@ -395,7 +409,7 @@ extension Pokemon on _ReaderState {
       from == null ? x['n'] : "${from['n']} → ${x['n']}",
       from == null ? 'First stage' : x['methods']?[game] ?? x['method'] ?? '',
       'species:$game:$id',
-      icon: Icons.account_tree_outlined,
+      leading: thumbnail(game, id),
     );
   }
 }
