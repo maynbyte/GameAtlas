@@ -11,7 +11,15 @@ void main() {
     expect(a.gear['GreatSword0']['Upgrade']['Ore points'], 8);
     expect(a.gear['Head0']['Forge']['i0131'], 1);
     expect(a.rise['i0131']['n'], 'Iron Ore');
+    expect(a.gear['MrDeco1']['n'], 'Hard Fire Res Jewel 4');
+    expect(a.gear['MrDeco133']['n'], 'Bloodening Jewel 3');
+    expect(a.gear['MrDeco133']['skills']['Skill200'], 1);
+    expect(a.gear['Skill200']['n'], 'Blood Rite');
+    expect(a.gear.containsKey('MrDeco0'), isFalse);
     for (final x in a.gear.values) {
+      for (final skill in obj(x['skills']).keys) {
+        expect(a.gear[skill]?['group'], 'Skills', reason: skill);
+      }
       for (final id in seq(x['next'])) {
         expect(a.gear.containsKey(id), isTrue);
       }
