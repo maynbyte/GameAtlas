@@ -33,8 +33,14 @@ def uid(v):
     return f'{k}{i}'
 
 
+def skill_key(k):
+    # Master Rank indices for skill and jewel localization start at 200.
+    kind, i = pair(k)
+    return f'Skill{i + 200}' if kind == 'MrSkill' else uid(k)
+
+
 def skills(r):
-    return {uid(k): v for k, v in zip(r.get('skill_list', r.get('skill_id_list', [])),
+    return {skill_key(k): v for k, v in zip(r.get('skill_list', r.get('skill_id_list', [])),
                                        r.get('skill_lv_list', [])) if v and isinstance(k, dict)}
 
 
@@ -92,13 +98,16 @@ def build():
     for ids, text in messages(d, 'player_skill_detail_msg'):
         if len(ids)==2:
             levels[ids[0]][ids[1]] = text
+    explanations = names(d, 'player_skill_explain_msg')
     for i, label in names(d, 'player_skill_name_msg').items():
         entries = levels[i]
-        gear[f'Skill{i}'] = dict(n=label,group='Skills', text='\n'.join(
+        gear[f'Skill{i}'] = dict(n=label,group='Skills', text=explanations.get(i, '')+'\n'+'\n'.join(
             f'Lv. {lv+1} · {entries[lv]}' for lv in sorted(entries)))
     labels = names(d,'decorations_name_msg')
     for r in d['decorations']['param']:
-        i = pair(r['id'])[1]
+        kind, i = pair(r['id'])
+        if kind == 'MrDeco':
+            i += 200
         if i in labels:
             gear[uid(r['id'])] = dict(n=labels[i],group='Decorations',
                 text=f"Slot level {r['decoration_lv']}",skills=skills(r))
@@ -128,6 +137,9 @@ def build():
     if not set(WEAPONS.values()) <= groups:
         raise ValueError('Weapon category missing')
     for row in gear.values():
+        for skill in row.get('skills', {}):
+            if skill not in gear:
+                raise ValueError(f'Broken skill link {skill}')
         for action in ['Forge','Upgrade']:
             for key in list(row.get(action,{})):
                 if re.fullmatch(r'i\d+',key) and int(key[1:]) not in items:
