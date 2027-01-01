@@ -59,6 +59,13 @@ def build():
                 continue  # non-main-series spin-off abilities
             if name and name != '???':
                 data[key+i] = dict(n=name, group=group, text=prose.get(i) or 'Effect unavailable')
+    # Seven entries have no English effect at PIN. See Bulbapedia's Move
+    # variations, Honey Tree and Strange Ball references.
+    for i, effect in enumerate(('30% burn', '10% sleep', '30% poison',
+                                '30% paralysis', '30% confusion'), 896):
+        data[f'move{i}']['detail'] = f'Team Star exclusive · {effect} chance on hit.'
+    data['item94']['text'] = 'In Sinnoh, spread Honey on a Honey Tree and return later to check for Pokémon.'
+    data['item1663']['text'] = 'A substitute icon for a Poké Ball that the current game does not support.'
     stats = english('stat_names')
     for r in rows('natures'):
         a, b = stats[r['increased_stat_id']], stats[r['decreased_stat_id']]

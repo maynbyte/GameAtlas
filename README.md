@@ -121,8 +121,9 @@ supplies searchable facts. [ZeldaMods](https://objmap.zeldamods.org/) supplies
 map positions and shrine names. Map markers show approximate locations on a
 coordinate grid, not terrain or travel routes. The story route, selected side
 activities and Great Plateau puzzle hints are original notes. There is no
-claim of a solution for every shrine. The compendium excludes artwork and
-verbatim game descriptions. Branch builds include the small data preview for
+claim of a solution for every shrine. The offline compendium omits artwork and
+verbatim game descriptions. View image online requests one image from the
+Hyrule API on demand and respects the wiki manager’s Wi-Fi setting. Branch builds include the small data preview for
 testing. Tagged builds offer it separately in the wiki manager. All keys are
 scoped by title and survive pack removal.
 
@@ -141,3 +142,10 @@ plain text. Import adds a separate player. Downloads and display preferences
 are shared across players. The existing v1 save record remains readable.
 Use the menu on a guide entry to favorite it or write a note. The Saved tab
 includes both. Search now covers notes, equipment and Pokémon reference names.
+
+The hunting plan totals zenny for the selected recipes, excluding earlier
+upgrade steps. Calculations follow the MHRice weapon, armor, decoration and
+buddy equipment tables. The national reference includes short supplemental
+notes for the five [Torque moves](https://bulbapedia.bulbagarden.net/wiki/Move_variants),
+[Honey](https://bulbapedia.bulbagarden.net/wiki/Honey_Tree) and
+[Strange Ball](https://bulbapedia.bulbagarden.net/wiki/Strange_Ball).

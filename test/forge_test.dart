@@ -9,6 +9,8 @@ void main() {
         File('assets/$f.json').readAsStringSync(),
     ]);
     expect(a.gear['GreatSword0']['Upgrade']['Ore points'], 8);
+    expect(a.gear['GreatSword300']['prices']['Forge'], 18000);
+    expect(a.gear['GreatSword300']['prices']['Upgrade'], 12000);
     expect(a.gear['Head0']['Forge']['i0131'], 1);
     expect(a.rise['i0131']['n'], 'Iron Ore');
     expect(a.gear['MrDeco1']['n'], 'Hard Fire Res Jewel 4');
@@ -17,6 +19,9 @@ void main() {
     expect(a.gear['Skill200']['n'], 'Blood Rite');
     expect(a.gear.containsKey('MrDeco0'), isFalse);
     for (final x in a.gear.values) {
+      for (final action in ['Forge', 'Upgrade']) {
+        if (x[action] != null) expect(x['prices'][action], isA<int>());
+      }
       for (final skill in obj(x['skills']).keys) {
         expect(a.gear[skill]?['group'], 'Skills', reason: skill);
       }

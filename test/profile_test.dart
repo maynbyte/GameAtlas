@@ -79,13 +79,18 @@ void main() {
         MaterialApp(
           home: Reader(
             a,
-            Progress()..team.add('25'),
+            Progress()
+              ..team.add('25')
+              ..wishlist['GreatSword300'] = 'Upgrade',
             route,
             key: ValueKey(route),
           ),
         ),
       );
       await t.pumpAndSettle();
+      if (route == 'plan') {
+        expect(find.text('Recipe total · 12000 zenny'), findsOneWidget);
+      }
       expect(t.takeException(), isNull, reason: route);
     }
   });

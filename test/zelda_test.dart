@@ -45,11 +45,16 @@ void main() {
         'zelda:$g',
         'map:$g:Dungeon000',
         'z:$g:Dungeon000',
+        'z:$g:entry1',
       ]) {
         await t.pumpWidget(
           MaterialApp(home: Reader(a, Progress(), route, key: ValueKey(route))),
         );
         await t.pumpAndSettle();
+        if (route.endsWith('entry1')) {
+          expect(find.text('View image online'), findsOneWidget);
+          expect(find.byType(Image), findsNothing);
+        }
         expect(t.takeException(), isNull);
       }
     });

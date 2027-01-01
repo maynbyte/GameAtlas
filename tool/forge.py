@@ -51,6 +51,8 @@ def slots(counts):
 def build():
     d = json.loads(fetch(RISE, lambda b: len(b)>100000000 and 'great_sword' in json.loads(b)))
     gear = {}
+    # Zenny formulas follow MHRice src/extract/gen_{weapon,armor,skill,otomo}.rs.
+    prices = {}
     category = names(d, 'material_category_msg')
     items = names(d, 'items_name_msg')
     def recipes(table, action):
@@ -70,6 +72,7 @@ def build():
                 mats[category.get(i+(200 if rank=='Mr' else 1), 'Category material')+' points'] = r['material_category_num']
             if mats:
                 gear[key][action] = mats
+                gear[key].setdefault('prices', {})[action] = prices[key][action]
     for k, group in WEAPONS.items():
         w = d[k]
         labels = names(w, 'name')
@@ -79,6 +82,7 @@ def build():
             i = pair(r['id'])[1]
             if i not in labels:
                 continue
+            prices[uid(r['id'])] = {'Forge': r['base_val']*3//2, 'Upgrade': r['base_val']}
             element = r.get('main_element_type','None')
             text = f"Attack {r['atk']} · Affinity {r['critical_rate']}% · Rarity {r['rare_type']}"
             if element!='None':
@@ -109,6 +113,7 @@ def build():
         if kind == 'MrDeco':
             i += 200
         if i in labels:
+            prices[uid(r['id'])] = {'Forge': r['base_price']*2}
             gear[uid(r['id'])] = dict(n=labels[i],group='Decorations',
                 text=f"Slot level {r['decoration_lv']}",skills=skills(r))
     recipes(d['decorations_product'],'Forge')
@@ -116,6 +121,7 @@ def build():
     for r in d['armor']['param']:
         k, i = pair(r['pl_armor_id'])
         if r['is_valid'] and i in labels.get(k,{}):
+            prices[uid(r['pl_armor_id'])] = {'Forge': r['value']}
             res = [r[x+'_reg_val'] for x in ['fire','water','thunder','ice','dragon']]
             gear[uid(r['pl_armor_id'])] = dict(n=labels[k][i],group='Armor',part=k,
                 text=f"{k} · Defense {r['def_val']} · Rarity {r['rare']}", stats=[r['def_val'],*res],
@@ -130,6 +136,7 @@ def build():
                     key, i = pair(r['id'])
                     if not key.lower().endswith(part) or i not in labels:
                         continue
+                    prices[uid(r['id'])] = {'Forge': r['sell_value']*3//2}
                     text = f"Defense {r['def']}" if part else 'Melee / ranged attack · '+' / '.join(map(str,r['atk_val_list']))
                     gear[uid(r['id'])] = dict(n=labels[i], group=group, text=text)
             recipes(d[table+'_product'],'Forge')

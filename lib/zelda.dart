@@ -68,6 +68,38 @@ extension Zelda on _ReaderState {
     ];
   }
 
+  Widget illustration(int number) {
+    if (pick('image') != 'show') {
+      return OutlinedButton.icon(
+        icon: const Icon(Icons.photo_outlined),
+        label: Text(
+          pick('image') == 'offline'
+              ? 'Check Wi-Fi and retry'
+              : 'View image online',
+        ),
+        onPressed: () async {
+          try {
+            if (packStore == null) return;
+            await packStore!.network();
+            if (mounted) change(() => filters['image'] = 'show');
+          } catch (_) {
+            if (mounted) change(() => filters['image'] = 'offline');
+          }
+        },
+      );
+    }
+    return Image.network(
+      'https://api.hyrule-compendium.com/v3/compendium/entry/$number/image?game=$game',
+      height: 196,
+      fit: BoxFit.contain,
+      semanticLabel: a.zelda[game][parts.last]['n'],
+      errorBuilder: (_, error, trace) => TextButton(
+        onPressed: () => change(() => filters.remove('image')),
+        child: const Text('Image unavailable · Reset'),
+      ),
+    );
+  }
+
   List<Widget> zeldaEntry() {
     final id = parts.last;
     final x = a.zelda[game]?[id];
@@ -87,6 +119,7 @@ extension Zelda on _ReaderState {
         color: amber,
       ),
       titleText(x['n']),
+      if (x['number'] case final int number) illustration(number),
       if (x['text'] != '')
         note(x['text'])
       else

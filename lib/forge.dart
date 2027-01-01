@@ -78,6 +78,8 @@ extension Smithy on _ReaderState {
       for (final action in ['Forge', 'Upgrade'])
         if (x[action] != null) ...[
           heading(action),
+          if (x['prices']?[action] case final int price)
+            note('$price zenny', color: amber),
           for (final e in obj(x[action]).entries)
             if (a.rise.containsKey(e.key))
               riseTile(e.key, '× ${e.value} · Find sources')
@@ -115,9 +117,17 @@ extension Smithy on _ReaderState {
       }
       total(skills, obj(x['skills']));
     }
-    p.wishlist.forEach(
-      (id, action) => total(materials, obj(a.gear[id][action])),
-    );
+    var cost = 0;
+    var missing = 0;
+    p.wishlist.forEach((id, action) {
+      final gear = a.gear[id];
+      total(materials, obj(gear?[action]));
+      if (gear?['prices']?[action] case final int price) {
+        cost += price;
+      } else {
+        missing++;
+      }
+    });
     return [
       titleText('Armor · ${p.armor.length}/5'),
       note(
@@ -127,6 +137,10 @@ extension Smithy on _ReaderState {
       for (final id in p.armor.values) gearTile(id),
       for (final e in skills.entries) gearTile(e.key, '${e.value} pts'),
       heading('Wishlist'),
+      if (p.wishlist.isNotEmpty)
+        note('Recipe total · $cost zenny', color: amber),
+      if (missing > 0)
+        note('$missing unpriced recipes excluded. Check for a smithy update.'),
       if (p.wishlist.isEmpty)
         note('Open an equipment entry and choose a recipe to plan.'),
       for (final e in p.wishlist.entries) gearTile(e.key, e.value),
