@@ -16,10 +16,32 @@ def english(table, column='name'):
             for r in rows(table) if r['local_language_id'] == '9'}
 
 
+def descriptions(kind):
+    # Newer entries often lack the community's short effect. Fall back to
+    # English reference text from a version that actually supports the move.
+    texts = {}
+    order = {r['id']: int(r['order']) for r in rows('version_groups')}
+    for r in rows(kind+'_flavor_text'):
+        if r['language_id'] != '9':
+            continue
+        i = r[kind+'_id']
+        text = ' '.join(r['flavor_text'].split())
+        if not text or (kind=='move' and 'cannot be used' in text.lower()) or text in ('???', '—'):
+            continue
+        rank = order.get(r['version_group_id'], 0)
+        if i not in texts or texts[i][0] < rank:
+            texts[i] = (rank, text)
+    return {i:v[1] for i,v in texts.items()}
+
+
 def build():
     data = {}
     effects = english('move_effect_prose', 'short_effect')
     names = english('move_names')
+    fallback = descriptions('move')
+    # The pinned flavor row for Tera Blast describes a different move.
+    # See https://pokemondb.net/move/tera-blast
+    fallback['851'] = 'While Terastallized, matches the user’s Tera Type and uses the stronger attacking stat.'
     for r in rows('moves'):
         i = r['id']
         if i not in names or int(i) >= 10000:
@@ -28,10 +50,13 @@ def build():
         kind = {'1': 'Status', '2': 'Physical', '3': 'Special'}[r['damage_class_id']]
         stats = ' · '.join([kind, 'Power ' + (r['power'] or '—'),
                            'Accuracy ' + (r['accuracy'] or '—'), 'PP ' + (r['pp'] or '—')])
-        data['move'+i] = dict(n=names[i], group='Moves', text=stats, detail=effect, type=r['type_id'])
+        data['move'+i] = dict(n=names[i], group='Moves', text=stats, detail=effect or fallback.get(i, 'Effect unavailable'), type=r['type_id'])
     for key, group in [('ability', 'Abilities'), ('item', 'Items')]:
-        prose = english(key+'_prose', 'short_effect')
+        prose = descriptions(key)
+        prose.update(english(key+'_prose', 'short_effect'))
         for i, name in english(key+'_names').items():
+            if key=='ability' and int(i)>=10000:
+                continue  # non-main-series spin-off abilities
             if name and name != '???':
                 data[key+i] = dict(n=name, group=group, text=prose.get(i) or 'Effect unavailable')
     stats = english('stat_names')
